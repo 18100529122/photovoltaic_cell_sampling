@@ -12,7 +12,9 @@
 #include <stdio.h>
 
 /*========================= 宏定义 (Macros) ================================*/
-
+#define APP_NAME "Photovoltaic Cell Sampling"
+#define APP_VERSION "1.0.1"
+#define APP_DATE "2026-12-03"
 /*========================= 类型定义 (Typedefs) ============================*/
 
 /*========================= 全局变量 (Global Variables) ====================*/
@@ -34,6 +36,10 @@ void App_Init(void)
     DataProcess_Init();
 
     printf("App Init Complete\r\n");
+
+    printf("App Name: %s\r\n", APP_NAME);
+    printf("App Version: %s\r\n", APP_VERSION);
+    printf("App Date: %s\r\n", APP_DATE);
 
     /* 启动TIM3，每秒触发一次ADC采集 */
     HAL_TIM_Base_Start_IT(&htim3);

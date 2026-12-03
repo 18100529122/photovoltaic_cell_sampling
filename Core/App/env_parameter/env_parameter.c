@@ -105,15 +105,15 @@ void EnvParameter_Load(void)
     
     /* k值默认为1.0，b值默认为0.0 */
     for (i = 0; i < ADC_CH_VOLTAGE_COUNT; i++) {
-        g_env_config.vs_k[i] = 1.0f;
+        g_env_config.vs_k[i] = 3.628f;
         g_env_config.vs_b[i] = 0.0f;
     }
     for (i = 0; i < ADC_CH_CURRENT_COUNT; i++) {
-        g_env_config.cur_k[i] = 1.0f;
+        g_env_config.cur_k[i] = 0.049f;
         g_env_config.cur_b[i] = 0.0f;
     }
     for (i = 0; i < ADC_CH_TEMP_COUNT; i++) {
-        g_env_config.temp_k[i] = 1.0f;
+        g_env_config.temp_k[i] = 0.01f;
         g_env_config.temp_b[i] = 0.0f;
     }
     
