@@ -11,15 +11,18 @@ extern "C" {
 
 /*========================= 头文件包含 (Includes) ==========================*/
 #include "main.h"
+#include "c_queue.h"
 #include <stdio.h>
 
 /*========================= 宏定义 (Macros) ================================*/
 #define USART_DEBUG_RX_BUF_SIZE  128
 #define USART_HEART_RX_BUF_SIZE  64
+#define UART4_RX_QUEUE_SIZE      64      /* shell 接收环形队列容量（元素个数） */
 
 /*========================= 类型定义 (Typedefs) ============================*/
 
 /*========================= 全局变量 (Global Variables) ====================*/
+extern CircularBuffer uart4_rx_queue;    /* UART4 接收队列（ISR 生产，shell 任务消费） */
 extern uint8_t g_uart4_rx_buf[USART_DEBUG_RX_BUF_SIZE];
 extern uint16_t g_uart4_rx_len;
 

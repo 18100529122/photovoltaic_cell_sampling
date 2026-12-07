@@ -23,6 +23,8 @@ extern "C" {
 
 /*========================= 函数声明 (Function Declarations) ===============*/
 void EnvParameter_Init(void);
+void EnvParameter_SetDefaults(void);
+void EnvParameter_ResetAll(void);
 uint8_t Calculate_CRC8(const uint8_t *data, uint16_t len);
 void EnvParameter_Load(void);
 void EnvParameter_Save(void);

@@ -6,7 +6,6 @@
 /*========================= 头文件包含 (Includes) ==========================*/
 #include "bsp_usart.h"
 #include "usart.h"
-#include "letter_shell_port.h"
 #include "env_parameter.h"
 #include <string.h>
 
@@ -15,6 +14,8 @@
 /*========================= 类型定义 (Typedefs) ============================*/
 
 /*========================= 全局变量 (Global Variables) ====================*/
+CircularBuffer uart4_rx_queue;   /* UART4 接收队列（shell 用） */
+
 uint8_t g_uart4_rx_buf[USART_DEBUG_RX_BUF_SIZE];
 uint16_t g_uart4_rx_len = 0;
 
@@ -49,6 +50,9 @@ PUTCHAR_PROTOTYPE
  */
 void BSP_USART_Init(void)
 {
+    /* 初始化 UART4 接收队列（必须先于中断开启，ISR 里会入队） */
+    queue_init(&uart4_rx_queue, UART4_RX_QUEUE_SIZE);
+
     /* 启动串口接收中断 */
     HAL_UART_Receive_IT(&huart4, &s_uart4_rx_byte, 1);
     HAL_UART_Receive_IT(&huart5, &s_uart5_rx_byte, 1);
@@ -129,9 +133,8 @@ static master_recv_cnt=0;
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == UART4) {
-        /* UART4接收回调 - 交给 shell 处理 */
-        /* 将接收到的字符交给 shell 处理，shell 自己会处理回显 */
-        LetterShell_UART_RxCallback(s_uart4_rx_byte);
+        /* UART4接收回调 - 入队，shell 任务从队列取字符 */
+        uart4_rx_queue.enqueue(&uart4_rx_queue, (int)s_uart4_rx_byte);
         /* 继续下一次接收 */
         HAL_UART_Receive_IT(&huart4, &s_uart4_rx_byte, 1);
     }

@@ -301,11 +301,23 @@ void DataProcess_Task(void)
         /* 处理所有通道数据 */
         DataProcess_ProcessAll();
 
-        /* 主机模式下通过CAN发送数据 */
+        /* 主机模式下通过CAN发送数据（按 can_send_period 分频：每 N 个采集周期发一次） */
         if (g_env_config.is_master)
         {
+            static uint16_t s_can_send_cycle = 0;   /* 采集周期计数（TIM3 每秒置位一次） */
+            uint16_t period = g_env_config.can_send_period;
             ResultData_t result_data;
             int i;
+
+            if (period < 1) {
+                period = 1;    /* 非法值兜底为 1 秒 */
+            }
+
+            s_can_send_cycle++;
+            if (s_can_send_cycle < period) {
+                return;        /* 未到发送周期，跳过本次发送与打印 */
+            }
+            s_can_send_cycle = 0;
 
             /* 应用k/b校准公式: 真实值 = ADC值 * k + b */
             for (i = 0; i < ADC_CH_VOLTAGE_COUNT; i++) {

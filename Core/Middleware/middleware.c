@@ -5,7 +5,8 @@
 
 /*========================= 头文件包含 (Includes) ==========================*/
 #include "middleware.h"
-#include "letter_shell_port.h"
+#include "shell.h"
+#include "bsp_shell.h"
 #include "cmsis_os.h"
 #include "easyflash.h"
 #include "stdio.h"
@@ -26,24 +27,14 @@
  */
 void Middleware_Init(void)
 {
-    /* 初始化 Letter Shell */
-    LetterShell_Init();
-
-    /* 初始化 EasyFlash */
+    /* 初始化 EasyFlash（env 命令依赖它，须先于 shell 命令注册） */
     easyflash_init();
-    
-    /* 创建 Shell 任务 */
-    BaseType_t ret = xTaskCreate(LetterShell_Task, 
-                                  "shell_task", 
-                                  1024, 
-                                  NULL, 
-                                  tskIDLE_PRIORITY + 1, 
-                                  NULL);
-    if (ret != pdPASS) {
-        printf("Failed to create shell_task! Error: %ld\r\n", ret);
-    } else {
-        printf("shell_task created successfully!\r\n");
-    }
+
+    /* 初始化 Shell（内部创建 shell 任务，UART4 接收队列已在 BSP_USART_Init 建好） */
+    shell_init();
+
+    /* 注册用户命令（env/flash/adc 等，须在 shell_init 之后） */
+    bsp_shell_cmds_init();
 
     printf("Middleware Init Complete\r\n");
 }

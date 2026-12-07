@@ -85,24 +85,24 @@ void StringToFloatArray(const char *str, float *array, uint16_t count)
 }
 
 /**
- * @brief 加载所有env参数到结构体
+ * @brief 将所有env参数恢复为出厂默认值（内存+Flash，k/b 立即生效，CAN地址重启生效）
  */
-void EnvParameter_Load(void)
+void EnvParameter_SetDefaults(void)
 {
-    const char *value;
     uint16_t i;
-    uint8_t need_save = 0;
-    
-    /* ========== 1. 先设置所有默认值 ========== */
+
     /* 默认主机 */
     g_env_config.is_master = 1;
-    
+
     /* 默认 CAN 节点地址 */
     g_env_config.can_node_addr = 30;
-    
+
     /* 默认不打印ADC数据 */
     g_env_config.print_adc_data = 0;
-    
+
+    /* 默认每 1 秒发送一次 CAN */
+    g_env_config.can_send_period = 1;
+
     /* k值默认为1.0，b值默认为0.0 */
     for (i = 0; i < ADC_CH_VOLTAGE_COUNT; i++) {
         g_env_config.vs_k[i] = 3.628f;
@@ -116,7 +116,33 @@ void EnvParameter_Load(void)
         g_env_config.temp_k[i] = 0.01f;
         g_env_config.temp_b[i] = 0.0f;
     }
-    
+}
+
+/**
+ * @brief 重置所有env参数为默认值并保存，延时5秒后复位（reset_all_env 命令入口）
+ */
+void EnvParameter_ResetAll(void)
+{
+    EnvParameter_SetDefaults();
+    EnvParameter_Save();
+
+    /* 延时5秒 */
+    osDelay(REBOOT_DELAY_MS);
+
+    /* 软件复位 */
+    NVIC_SystemReset();
+}
+
+/**
+ * @brief 加载所有env参数到结构体
+ */
+void EnvParameter_Load(void)
+{
+    const char *value;
+    uint8_t need_save = 0;
+
+    /* ========== 1. 先设置所有默认值 ========== */
+    EnvParameter_SetDefaults();
     /* ========== 2. 加载并检查每个 env ========== */
     
     /* 加载 node_role */
@@ -137,6 +163,20 @@ void EnvParameter_Load(void)
         need_save = 1;
     } else {
         g_env_config.can_node_addr = (uint8_t)atoi(value);
+    }
+
+    /* 加载 can_send_period */
+    value = ef_get_env("can_send_period");
+    if (value == NULL) {
+        /* 未找到，需要创建默认值 */
+        ef_set_env("can_send_period", "1");
+        need_save = 1;
+    } else {
+        int period = atoi(value);
+        if (period < 1) {
+            period = 1;    /* 非法值兜底为 1 秒 */
+        }
+        g_env_config.can_send_period = (uint16_t)period;
     }
     
     /* 加载 print_adc_data */
@@ -245,6 +285,10 @@ void EnvParameter_Save(void)
     /* 保存 can_node_addr */
     snprintf(str, sizeof(str), "%d", g_env_config.can_node_addr);
     ef_set_env("can_node_addr", str);
+
+    /* 保存 can_send_period */
+    snprintf(str, sizeof(str), "%u", (unsigned)g_env_config.can_send_period);
+    ef_set_env("can_send_period", str);
     
     // /* 保存 print_adc_data */
     // snprintf(str, sizeof(str), "%d", g_env_config.print_adc_data);
@@ -303,7 +347,7 @@ static void EnvParameter_PrintAll(void)
     printf("-----------------\r\n");
     printf("can_node_addr = %d\r\n", g_env_config.can_node_addr);
     printf("-----------------\r\n");
-    printf("print_adc_data = %d\r\n", g_env_config.print_adc_data);
+    printf("can_send_period = %d s\r\n", g_env_config.can_send_period);
     printf("-----------------\r\n");
     for (i = 0; i < ADC_CH_VOLTAGE_COUNT; i++) {
         printf("vs_k[%d] = %f\r\n", i, g_env_config.vs_k[i]);

@@ -35,9 +35,7 @@
 
 /* default environment variables set for user */
 static const ef_env default_env_set[] = {
-    /* default ENV for 26 channel kb values */
-    {"kb_voltage", "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0"},
-    {"kb_current", "1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0"},
+
 };
 
 /**
